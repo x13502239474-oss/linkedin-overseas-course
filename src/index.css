@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --li-blue: #0a66c2;
+    --li-blue-hover: #004182;
+    --li-blue-soft: #edf3f8;
+    --li-ink: #0f172a;
+    --li-body: #1e293b;
+    --li-muted: #475569;
+    --li-surface: #f3f2ef;
+    --li-border: #e2e8f0;
+  }
+
+  html {
+    max-width: 100%;
+    overflow-x: clip;
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    background-color: inherit;
+    color: inherit;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    margin: 0;
+  }
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.safe-pb-nav {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .safe-pb-nav {
+    padding-bottom: 4rem;
+  }
+}
+
+/* Keep scroll targets clear of sticky header and iPhone notch / Dynamic Island */
+.section-anchor {
+  scroll-margin-top: calc(4.75rem + env(safe-area-inset-top));
+}
+
+/* Touch friendly minimum targets */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.clean-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.clean-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.clean-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes targetFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(10, 102, 194, 0.35);
+    background-color: #edf3f8;
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(10, 102, 194, 0);
+    background-color: transparent;
+  }
+}
+
+.section-highlight-flash {
+  animation: targetFlash 1.5s ease-out;
+  border-radius: 0.75rem;
+}
