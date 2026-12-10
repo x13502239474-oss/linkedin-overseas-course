@@ -80,9 +80,12 @@ export const TermText: React.FC<TermTextProps> = ({ text, onSelectTerm }) => {
           <button
             key={`${part.term.id}-${i}`}
             type="button"
-            onClick={() => onSelectTerm(part.term!)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectTerm(part.term!);
+            }}
             title={`点击查看「${part.term.term}」新手解释`}
-            className="inline border-b border-dashed border-[#0A66C2] font-medium text-[#0A66C2] hover:bg-[#EDF3F8] rounded-sm px-0.5 transition-colors cursor-pointer"
+            className="inline-block border-b border-dashed border-[#0A66C2] font-medium text-[#0A66C2] hover:bg-[#EDF3F8] rounded-sm px-0.5 transition-colors cursor-pointer align-baseline text-left"
           >
             {part.text}
           </button>

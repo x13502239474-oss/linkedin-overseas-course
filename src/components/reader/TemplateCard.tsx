@@ -36,8 +36,9 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
   template,
   interactivePlaceholders = false,
 }) => {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
   const [values, setValues] = useState<Record<string, string>>({});
+  const codeRef = React.useRef<HTMLDivElement>(null);
   const { toggleBookmark, isBookmarked } = useLearningStore();
   const bookmarked = isBookmarked(template.id);
 
@@ -74,8 +75,18 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
   const handleCopy = async () => {
     const ok = await copyTextToClipboard(renderedEnglish);
     if (ok) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      setCopyStatus('copied');
+      window.setTimeout(() => setCopyStatus('idle'), 1800);
+    } else {
+      if (codeRef.current) {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(codeRef.current);
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      setCopyStatus('manual');
+      window.setTimeout(() => setCopyStatus('idle'), 2600);
     }
   };
 
@@ -119,13 +130,21 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
             type="button"
             onClick={handleCopy}
             className={`touch-target inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-              copied
+              copyStatus === 'copied'
                 ? 'bg-[#057642] text-white'
+                : copyStatus === 'manual'
+                ? 'bg-amber-600 text-white'
                 : 'bg-[#0A66C2] text-white hover:bg-[#004182]'
             }`}
           >
-            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{copied ? '已复制英文' : '复制英文原文'}</span>
+            {copyStatus === 'copied' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            <span>
+              {copyStatus === 'copied'
+                ? '已复制英文'
+                : copyStatus === 'manual'
+                ? '已选中，请按 Ctrl+C'
+                : '复制英文原文'}
+            </span>
           </button>
         </div>
       </div>
@@ -175,7 +194,10 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
         )}
 
         {/* Original English text */}
-        <div className="rounded-lg border border-slate-200 bg-slate-900 p-3.5 text-sm leading-relaxed text-slate-100 whitespace-pre-wrap font-sans select-all">
+        <div
+          ref={codeRef}
+          className="rounded-lg border border-slate-200 bg-slate-900 p-3.5 text-sm leading-relaxed text-slate-100 whitespace-pre-wrap font-sans select-all"
+        >
           {highlightedParts.map((part, idx) =>
             part.isPlaceholder ? (
               <span
